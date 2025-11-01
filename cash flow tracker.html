@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DinarSense - Gérez votre argent en Tunisie</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --main-color: #e74c3c;
+            --secondary-color: #2c3e50;
+            --accent-color: #3498db;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: var(--secondary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+        
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background: var(--main-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        
+        button:hover {
+            background: #c0392b;
+        }
+        
+        .transaction-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .income { border-left-color: #2ecc71; }
+        .expense { border-left-color: #e74c3c; }
+        
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .income .transaction-amount { color: #2ecc71; }
+        .expense .transaction-amount { color: #e74c3c; }
+        
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .tax-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .tax-breakdown {
+            margin-top: 15px;
+        }
+        
+        .tax-bracket {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .language-switcher {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .lang-btn {
+            display: inline-block;
+            padding: 5px 15px;
+            margin: 0 5px;
+            background: #e9ecef;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .lang-btn.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .delete-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+        
+        .delete-btn:hover {
+            background: #7f8c8d;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-state img {
+            width: 100px;
+            opacity: 0.5;
+            margin-bottom: 20px;
+        }
+
+        .cleanup-section {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .cleanup-btn {
+            background: #e74c3c;
+            margin-top: 10px;
+        }
+
+        .cleanup-btn:hover {
+            background: #c0392b;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .filter-btn {
+            width: auto;
+            padding: 8px 15px;
+        }
+
+        .filter-btn.active {
+            background: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="language-switcher">
+            <span class="lang-btn" onclick="changeLanguage('ar')">العربية</span>
+            <span class="lang-btn active" onclick="changeLanguage('fr')">Français</span>
+            <span class="lang-btn" onclick="changeLanguage('en')">English</span>
+        </div>
+        
+        <div class="header">
+            <h1>DinarSense</h1>
+            <div class="subtitle">Gérez votre argent et calculez vos impôts en Tunisie</div>
+        </div>
+
+        <div class="grid">
+            <!-- Colonne 1: Saisie et Transactions -->
+            <div>
+                <div class="card">
+                    <h2>Ajouter une Transaction</h2>
+                    
+                    <form id="transactionForm">
+                        <div class="form-group">
+                            <label for="desc">Description:</label>
+                            <input type="text" id="desc" required placeholder="Ex: Salaire, Marché, Essence">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="amount">Montant (DT):</label>
+                            <input type="number" id="amount" required step="0.01" min="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="type">Type:</label>
+                            <select id="type">
+                                <option value="income">Revenu</option>
+                                <option value="expense">Dépense</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="category">Catégorie:</label>
+                            <select id="category">
+                                <option value="salary">Salaire</option>
+                                <option value="freelance">Travail indépendant</option>
+                                <option value="business">Revenu professionnel</option>
+                                <option value="investment">Investissements</option>
+                                <option value="food">Nourriture et Marché</option>
+                                <option value="transport">Transport</option>
+                                <option value="housing">Logement et Factures</option>
+                                <option value="health">Santé</option>
+                                <option value="education">Éducation</option>
+                                <option value="entertainment">Loisirs</option>
+                                <option value="other">Autre</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit">Ajouter la Transaction</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="filters">
+                        <button class="filter-btn active" onclick="setFilter('all')">Toutes</button>
+                        <button class="filter-btn" onclick="setFilter('income')">Revenus</button>
+                        <button class="filter-btn" onclick="setFilter('expense')">Dépenses</button>
+                    </div>
+
+                    <h2>Dernières Transactions</h2>
+                    <div id="transactionList">
+                        <div class="empty-state">
+                            <div>📊</div>
+                            <h3>Aucune transaction</h3>
+                            <p>Commencez par ajouter votre première transaction</p>
+                        </div>
+                    </div>
+
+                    <!-- Section de nettoyage -->
+                    <div class="cleanup-section">
+                        <h3>Nettoyer les Transactions</h3>
+                        <p>Supprimer les transactions par période :</p>
+                        
+                        <div class="form-group">
+                            <label for="cleanupDate">Supprimer avant le :</label>
+                            <input type="date" id="cleanupDate">
+                        </div>
+                        
+                        <button class="cleanup-btn" onclick="cleanupOldTransactions()">
+                            Supprimer les Anciennes Transactions
+                        </button>
+                        
+                        <button class="cleanup-btn" onclick="deleteAllTransactions()" style="background: #dc3545; margin-top: 5px;">
+                            Supprimer TOUTES les Transactions
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonne 2: Tableau de bord et Fiscalité -->
+            <div>
+                <div class="card">
+                    <h2>Tableau de Bord Financier</h2>
+                    
+                    <div class="dashboard-stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalIncome">0.00</div>
+                            <div class="stat-label">DT Revenu Total</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalExpenses">0.00</div>
+                            <div class="stat-label">DT Dépenses Totales</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="netCashFlow">0.00</div>
+                            <div class="stat-label">DT Flux Net</div>
+                        </div>
+                    </div>
+                    
+                    <div id="chartContainer">
+                        <canvas id="cashFlowChart" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Calculateur d'Impôt Tunisien</h2>
+                    
+                    <div class="form-group">
+                        <label for="annualIncome">Revenu Annuel Estimé (DT):</label>
+                        <input type="number" id="annualIncome" value="0" step="1000">
+                    </div>
+                    
+                    <button onclick="calculateTunisianTax()">Calculer mon Impôt</button>
+                    
+                    <div id="taxResult" class="tax-result">
+                        <div style="text-align: center;">
+                            <div>💰</div>
+                            <p>Votre estimation d'impôt sur le revenu selon la loi tunisienne apparaîtra ici</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Barèmes fiscaux tunisiens (2024)
+        const TUNISIAN_TAX_BRACKETS = [
+            { min: 0, max: 5000, rate: 0.00 },
+            { min: 5001, max: 20000, rate: 0.15 },
+            { min: 20001, max: 40000, rate: 0.25 },
+            { min: 40001, max: Infinity, rate: 0.35 }
+        ];
+
+        // Stockage des données
+        let transactions = JSON.parse(localStorage.getItem('tunisia_transactions')) || [];
+        let currentLanguage = 'fr';
+        let currentFilter = 'all';
+        let cashFlowChart = null;
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTransactions();
+            updateDashboard();
+            updateAnnualIncomeFromTransactions();
+            // Définir la date par défaut à aujourd'hui
+            document.getElementById('cleanupDate').valueAsDate = new Date();
+        });
+
+        // Changement de langue
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Définir le filtre
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderTransactions();
+        }
+
+        // Ajouter une transaction
+        document.getElementById('transactionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const transaction = {
+                id: Date.now(),
+                description: document.getElementById('desc').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                type: document.getElementById('type').value,
+                category: document.getElementById('category').value,
+                date: new Date().toLocaleDateString('fr-TN'),
+                timestamp: new Date().getTime()
+            };
+            
+            transactions.push(transaction);
+            saveTransactions();
+            renderTransactions();
+            updateDashboard();
+            updateAnnualIncomeFromTransactions();
+            this.reset();
+        });
+
+        // Afficher la liste des transactions
+        function renderTransactions() {
+            const list = document.getElementById('transactionList');
+            
+            let filteredTransactions = transactions;
+            
+            if (currentFilter === 'income') {
+                filteredTransactions = transactions.filter(t => t.type === 'income');
+            } else if (currentFilter === 'expense') {
+                filteredTransactions = transactions.filter(t => t.type === 'expense');
+            }
+            
+            if (filteredTransactions.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div>📊</div>
+                        <h3>Aucune transaction</h3>
+                        <p>${currentFilter === 'all' ? 'Commencez par ajouter votre première transaction' : 
+                           currentFilter === 'income' ? 'Aucun revenu enregistré' : 
+                           'Aucune dépense enregistrée'}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            filteredTransactions.slice().reverse().forEach(transaction => {
+                html += `
+                    <div class="transaction-item ${transaction.type}">
+                        <div>
+                            <strong>${transaction.description}</strong><br>
+                            <small>${transaction.date} - ${getCategoryName(transaction.category)}</small>
+                        </div>
+                        <div>
+                            <span class="transaction-amount">
+                                ${transaction.type === 'income' ? '+' : '-'} ${transaction.amount.toFixed(2)} DT
+                            </span>
+                            <button class="delete-btn" onclick="deleteTransaction(${transaction.id})">×</button>
+                        </div>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        // Obtenir le nom de la catégorie
+        function getCategoryName(category) {
+            const categories = {
+                salary: 'Salaire',
+                freelance: 'Travail indépendant',
+                business: 'Revenu professionnel',
+                investment: 'Investissements',
+                food: 'Nourriture',
+                transport: 'Transport',
+                housing: 'Logement',
+                health: 'Santé',
+                education: 'Éducation',
+                entertainment: 'Loisirs',
+                other: 'Autre'
+            };
+            return categories[category] || category;
+        }
+
+        // Supprimer une transaction
+        function deleteTransaction(id) {
+            if (confirm('Voulez-vous vraiment supprimer cette transaction ?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                saveTransactions();
+                renderTransactions();
+                updateDashboard();
+                updateAnnualIncomeFromTransactions();
+            }
+        }
+
+        // Nettoyer les anciennes transactions
+        function cleanupOldTransactions() {
+            const cleanupDate = document.getElementById('cleanupDate').value;
+            if (!cleanupDate) {
+                alert('Veuillez sélectionner une date');
+                return;
+            }
+
+            const cutoffDate = new Date(cleanupDate).getTime();
+            const oldTransactionsCount = transactions.filter(t => {
+                const transactionDate = t.timestamp ? t.timestamp : new Date(t.date).getTime();
+                return transactionDate < cutoffDate;
+            }).length;
+
+            if (oldTransactionsCount === 0) {
+                alert('Aucune transaction trouvée avant cette date');
+                return;
+            }
+
+            if (confirm(`Voulez-vous vraiment supprimer ${oldTransactionsCount} transaction(s) antérieure(s) au ${new Date(cleanupDate).toLocaleDateString('fr-TN')} ?`)) {
+                transactions = transactions.filter(t => {
+                    const transactionDate = t.timestamp ? t.timestamp : new Date(t.date).getTime();
+                    return transactionDate >= cutoffDate;
+                });
+                
+                saveTransactions();
+                renderTransactions();
+                updateDashboard();
+                updateAnnualIncomeFromTransactions();
+                alert(`${oldTransactionsCount} transaction(s) supprimée(s) avec succès`);
+            }
+        }
+
+        // Supprimer toutes les transactions
+        function deleteAllTransactions() {
+            if (transactions.length === 0) {
+                alert('Aucune transaction à supprimer');
+                return;
+            }
+
+            if (confirm(`Voulez-vous vraiment supprimer TOUTES les transactions (${transactions.length}) ? Cette action est irréversible !`)) {
+                transactions = [];
+                saveTransactions();
+                renderTransactions();
+                updateDashboard();
+                updateAnnualIncomeFromTransactions();
+                alert('Toutes les transactions ont été supprimées');
+            }
+        }
+
+        // Mettre à jour le tableau de bord
+        function updateDashboard() {
+            const totalIncome = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+                
+            const totalExpenses = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+                
+            const netCashFlow = totalIncome - totalExpenses;
+            
+            document.getElementById('totalIncome').textContent = totalIncome.toFixed(2);
+            document.getElementById('totalExpenses').textContent = totalExpenses.toFixed(2);
+            document.getElementById('netCashFlow').textContent = netCashFlow.toFixed(2);
+            
+            // Mettre à jour le graphique
+            updateChart(totalIncome, totalExpenses);
+        }
+
+        // Mettre à jour le revenu annuel depuis les transactions
+        function updateAnnualIncomeFromTransactions() {
+            const monthlyIncome = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            const annualIncome = monthlyIncome * 12;
+            document.getElementById('annualIncome').value = annualIncome.toFixed(0);
+        }
+
+        // Mettre à jour le graphique
+        function updateChart(income, expenses) {
+            const ctx = document.getElementById('cashFlowChart').getContext('2d');
+            
+            if (cashFlowChart) {
+                cashFlowChart.destroy();
+            }
+
+            // Si pas de données, afficher un état vide
+            if (income === 0 && expenses === 0) {
+                document.getElementById('chartContainer').innerHTML = `
+                    <div class="empty-state" style="padding: 20px;">
+                        <div>📈</div>
+                        <p>Le graphique apparaîtra ici lorsque vous ajouterez des transactions</p>
+                    </div>
+                `;
+                return;
+            } else {
+                // Restaurer le canvas si nécessaire
+                if (!document.getElementById('cashFlowChart')) {
+                    document.getElementById('chartContainer').innerHTML = '<canvas id="cashFlowChart" height="200"></canvas>';
+                }
+            }
+            
+            cashFlowChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Revenus', 'Dépenses'],
+                    datasets: [{
+                        data: [income, expenses],
+                        backgroundColor: ['#2ecc71', '#e74c3c'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.parsed.toFixed(2)} DT`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Calculer l'impôt tunisien
+        function calculateTunisianTax() {
+            const annualIncome = parseFloat(document.getElementById('annualIncome').value) || 0;
+                
+            let tax = 0;
+            let remainingIncome = annualIncome;
+            const breakdown = [];
+            
+            for (let i = TUNISIAN_TAX_BRACKETS.length - 1; i >= 0; i--) {
+                const bracket = TUNISIAN_TAX_BRACKETS[i];
+                if (remainingIncome > bracket.min) {
+                    const taxableInBracket = Math.min(remainingIncome - bracket.min, bracket.max - bracket.min);
+                    const bracketTax = taxableInBracket * bracket.rate;
+                    tax += bracketTax;
+                    
+                    breakdown.push({
+                        range: `${bracket.min.toLocaleString('fr-TN')} - ${bracket.max === Infinity ? '∞' : bracket.max.toLocaleString('fr-TN')}`,
+                        amount: taxableInBracket.toFixed(2),
+                        tax: bracketTax.toFixed(2),
+                        rate: bracket.rate
+                    });
+                    
+                    remainingIncome = bracket.min;
+                }
+            }
+            
+            displayTaxResult(annualIncome, tax, breakdown.reverse());
+        }
+
+        // Afficher le résultat fiscal
+        function displayTaxResult(income, tax, breakdown) {
+            const resultDiv = document.getElementById('taxResult');
+            const effectiveRate = income > 0 ? (tax / income) * 100 : 0;
+            
+            let html = `
+                <h3>Résultat du Calcul d'Impôt</h3>
+                <p><strong>Revenu annuel imposable:</strong> ${income.toLocaleString('fr-TN', {minimumFractionDigits: 2, maximumFractionDigits: 2})} DT</p>
+                <p><strong>Impôt sur le revenu dû:</strong> ${tax.toLocaleString('fr-TN', {minimumFractionDigits: 2, maximumFractionDigits: 2})} DT</p>
+                <p><strong>Taux d'imposition effectif:</strong> ${effectiveRate.toFixed(1)}%</p>
+                <p><strong>Revenu après impôt:</strong> ${(income - tax).toLocaleString('fr-TN', {minimumFractionDigits: 2, maximumFractionDigits: 2})} DT</p>
+                <p><strong>Revenu mensuel net:</strong> ${((income - tax) / 12).toLocaleString('fr-TN', {minimumFractionDigits: 2, maximumFractionDigits: 2})} DT/mois</p>
+                
+                <div class="tax-breakdown">
+                    <h4>Détail par Tranche d'Imposition:</h4>
+            `;
+            
+            breakdown.forEach(bracket => {
+                if (parseFloat(bracket.amount) > 0) {
+                    html += `
+                        <div class="tax-bracket">
+                            <span>Tranche ${bracket.range} DT</span>
+                            <span>${parseFloat(bracket.tax).toLocaleString('fr-TN')} DT (${(bracket.rate * 100)}%)</span>
+                        </div>
+                    `;
+                }
+            });
+            
+            html += `</div>`;
+            
+            resultDiv.innerHTML = html;
+        }
+
+        // Sauvegarder dans le localStorage
+        function saveTransactions() {
+            localStorage.setItem('tunisia_transactions', JSON.stringify(transactions));
+        }
+    </script>
+</body>
+</html>
